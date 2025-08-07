@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "Server.Controllers\\Server.Controllers.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Client.Rest\\Client.Rest.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

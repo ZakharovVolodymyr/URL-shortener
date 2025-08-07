@@ -1,0 +1,141 @@
+<div class="min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+  <!-- Навигационная панель -->
+  <nav class="bg-white dark:bg-gray-800 shadow-md p-4 flex justify-between items-center">
+    <div class="text-xl font-bold text-indigo-600 dark:text-indigo-400">Сокращатель ссылок</div>
+    <div class="space-x-4">
+      <button (click)="changeView('links')" [class.font-bold]="currentView === 'links'"
+              class="text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+        Ссылки
+      </button>
+      <ng-container *ngIf="!isLoggedIn">
+        <button (click)="changeView('login')" [class.font-bold]="currentView === 'login'"
+                class="text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+          Войти
+        </button>
+        <button (click)="changeView('register')" [class.font-bold]="currentView === 'register'"
+                class="text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+          Регистрация
+        </button>
+      </ng-container>
+      <ng-container *ngIf="isLoggedIn">
+        <button (click)="logout()" class="text-gray-600 dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 transition-colors">
+          Выйти
+        </button>
+      </ng-container>
+	  <button (click)="changeView('about')" [class.font-bold]="currentView === 'about'"
+            class="text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+      О нас
+    </button>
+    </div>
+  </nav>
+
+  <!-- Основной контент -->
+  <main class="container mx-auto p-8">
+
+    <!-- Страница ссылок -->
+    <div *ngIf="currentView === 'links'" class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow-xl">
+      <h2 class="text-3xl font-bold mb-6 text-gray-800 dark:text-gray-200">Все ссылки</h2>
+      <ng-container *ngIf="isLoggedIn">
+        <div class="mb-8 p-6 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg">
+          <h3 class="text-2xl font-semibold mb-4 text-gray-700 dark:text-gray-300">Добавить новую ссылку</h3>
+          <div class="flex flex-col md:flex-row gap-4">
+            <input [(ngModel)]="newLink.url" placeholder="Введите полный URL"
+                   class="flex-grow p-3 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100" />
+            <button (click)="addLink()" [disabled]="!newLink.url"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-md transition duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed">
+              Сократить
+            </button>
+          </div>
+        </div>
+      </ng-container>
+      <div class="space-y-4">
+        <div *ngIf="loadingLinks" class="text-center text-lg text-gray-500 dark:text-gray-400">
+          Загрузка...
+        </div>
+        <div *ngIf="!links.length && !loadingLinks" class="text-center text-lg text-gray-500 dark:text-gray-400">
+          Нет доступных ссылок.
+        </div>
+        <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+		  <li *ngFor="let link of links" class="py-4 flex flex-col md:flex-row justify-between items-start md:items-center">
+			<div class="mb-2 md:mb-0">
+			  <p class="font-semibold text-lg text-gray-800 dark:text-gray-200">
+				<a [href]="link.url" target="_blank" class="text-indigo-600 hover:underline dark:text-indigo-400">{{ link.url }}</a>
+			  </p>
+			  <p class="text-sm text-gray-500 dark:text-gray-400">
+				Сокращено: <a [href]="shortUrlBase + link.shortenedUrl" target="_blank" class="text-green-600 hover:underline dark:text-green-400">https://localhost:7189/go/{{ link.shortenedUrl }}</a>
+			  </p>
+			</div>
+			<button *ngIf="isLoggedIn && loggedInUserLogin === 'admin'" (click)="deleteLink(link.id)"
+					class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-md transition duration-300 ease-in-out mt-2 md:mt-0">
+			  Удалить
+			</button>
+		  </li>
+		</ul>
+      </div>
+    </div>
+
+    <!-- Страница входа -->
+    <div *ngIf="currentView === 'login'" class="flex items-center justify-center min-h-screen-minus-nav">
+      <div class="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-xl w-full max-w-md">
+        <h2 class="text-3xl font-bold mb-6 text-center text-gray-800 dark:text-gray-200">Вход</h2>
+        <form (ngSubmit)="login()">
+          <div class="mb-4">
+            <label for="login-login" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Логин</label>
+            <input id="login-login" type="text" [(ngModel)]="user.login" name="login" required
+                   class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100" />
+          </div>
+          <div class="mb-6">
+            <label for="login-password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Пароль</label>
+            <input id="login-password" type="password" [(ngModel)]="user.password" name="password" required
+                   class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100" />
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-md transition duration-300 ease-in-out">
+            Войти
+          </button>
+        </form>
+        <div *ngIf="loginFailed" class="mt-4 text-center text-red-500 font-semibold">
+          Ошибка входа. Проверьте логин и пароль.
+        </div>
+      </div>
+    </div>
+
+    <!-- Страница регистрации -->
+    <div *ngIf="currentView === 'register'" class="flex items-center justify-center min-h-screen-minus-nav">
+      <div class="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-xl w-full max-w-md">
+        <h2 class="text-3xl font-bold mb-6 text-center text-gray-800 dark:text-gray-200">Регистрация</h2>
+        <form (ngSubmit)="register()">
+          <div class="mb-4">
+            <label for="register-login" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Логин</label>
+            <input id="register-login" type="text" [(ngModel)]="user.login" name="login" required
+                   class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100" />
+          </div>
+          <div class="mb-6">
+            <label for="register-password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Пароль</label>
+            <input id="register-password" type="password" [(ngModel)]="user.password" name="password" required
+                   class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100" />
+          </div>
+          <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-md transition duration-300 ease-in-out">
+            Зарегистрироваться
+          </button>
+        </form>
+        <div *ngIf="registrationSuccess" class="mt-4 text-center text-green-500 font-semibold">
+          Регистрация прошла успешно!
+        </div>
+        <div *ngIf="registrationFailed" class="mt-4 text-center text-red-500 font-semibold">
+          Ошибка регистрации.
+        </div>
+      </div>
+    </div>
+	
+	<div *ngIf="currentView === 'about'" class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow-xl text-center">
+    <h2 class="text-3xl font-bold mb-6 text-gray-800 dark:text-gray-200">О нашем сервисе сокращения ссылок</h2>
+    <p class="text-lg text-gray-700 dark:text-gray-300 mb-4">
+      Добро пожаловать в наш сервис сокращения ссылок! Этот простой и эффективный инструмент позволяет вам превращать длинные, неудобные URL-адреса в короткие и запоминающиеся ссылки. Наш сервис идеально подходит для обмена ссылками в социальных сетях, по электронной почте или в любых других ситуациях, где важна краткость.
+    </p>
+    <p class="text-lg text-gray-700 dark:text-gray-300">
+      Зарегистрированные пользователи могут войти в систему, чтобы управлять своими ссылками и просматривать их. Наш администратор, **'admin'**, имеет возможность удалять любые ссылки из системы. Мы надеемся, что вам понравится наш сервис!
+    </p>
+	</div>
+	
+  </main>
+</div>
