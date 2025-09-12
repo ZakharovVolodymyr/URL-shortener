@@ -25,9 +25,9 @@ export class AppComponent implements OnInit {
 	registrationSuccess = false;
 	registrationFailed = false;
 
-  links: any[] = [];
-  newLink = { id: 0, url: '', shortenedUrl: 'null' };
-  loadingLinks = false;
+  // links: any[] = [];
+  // newLink = { id: 0, url: '', shortenedUrl: 'null' };
+  // loadingLinks = false;
 
   constructor(private http: HttpClient) {}
 
@@ -88,36 +88,127 @@ export class AppComponent implements OnInit {
 
   // --- Методы для работы со ссылками ---
 
-  getLinks(): void {
-    this.loadingLinks = true;
-    this.http.get<any[]>(`${this.apiUrl}/shorturl`).pipe(
-      tap(res => {
-        this.links = res;
-        this.loadingLinks = false;
-      }),
-      catchError(err => {
-        console.error('Ошибка при получении ссылок:', err);
-        this.loadingLinks = false;
-        return of([]);
-      })
-    ).subscribe();
-  }
+  // getLinks(): void {
+    // this.loadingLinks = true;
+    // this.http.get<any[]>(`${this.apiUrl}/shorturl`).pipe(
+      // tap(res => {
+        // this.links = res;
+        // this.loadingLinks = false;
+      // }),
+      // catchError(err => {
+        // console.error('Ошибка при получении ссылок:', err);
+        // this.loadingLinks = false;
+        // return of([]);
+      // })
+    // ).subscribe();
+  // }
 
-  addLink() {
-	  console.log("Отправка ссылки:", this.newLink);
+	// selectedFile: File | null = null;
 
-	  this.http.post(`${this.apiUrl}/shorturl`, this.newLink).subscribe({
+	// onFileSelected(event: Event) {
+	  // const input = event.target as HTMLInputElement;
+	  // if (input.files && input.files.length > 0) {
+		// this.selectedFile = input.files[0];
+		// console.log("Выбран файл:", this.selectedFile.name);
+	  // }
+	// }
+
+	// addLink() {
+	  // if (!this.selectedFile) {
+		// console.error("Файл не выбран!");
+		// return;
+	  // }
+
+	  // console.log("Отправка файла:", this.selectedFile.name);
+
+	  // const formData = new FormData();
+	  // formData.append('file', this.selectedFile);
+
+	  // this.http.post(`${this.apiUrl}/shorturl`, formData).subscribe({
+		// next: (response) => {
+		  // console.log("Ответ от сервера:", response);
+		  // this.selectedFile = null;
+		  // (document.getElementById('fileInput') as HTMLInputElement).value = ''; // сбрасываем input
+		  // this.getLinks();
+		// },
+		// error: (error) => {
+		  // console.error("Ошибка при отправке запроса:", error);
+		// }
+	  // });
+	// }
+	
+	// deleteLink(id: number): void {
+	  // if (!this.token) {
+		// console.error('Токен отсутствует');
+		// return;
+	  // }
+
+	  // const headers = new HttpHeaders({
+		// 'Authorization': `Bearer ${this.token}`
+	  // });
+
+	  // this.http.delete(`${this.apiUrl}/shorturl/${id}`, { headers: headers }).subscribe({
+		// next: () => {
+		  // console.log(`Ссылка с id ${id} удалена.`);
+		  // this.getLinks();
+		// },
+		// error: (error) => {
+		  // console.error(`Ошибка при удалении ссылки с id ${id}:`, error);
+		// }
+	  // });
+	// }
+
+	links: any[] = [];
+	loadingLinks = false;
+	selectedFile: File | null = null;
+
+	getLinks(): void {
+	  this.loadingLinks = true;
+	  this.http.get<any[]>(`${this.apiUrl}/shorturl`).pipe(
+		tap(res => {
+		  this.links = res;
+		  this.loadingLinks = false;
+		}),
+		catchError(err => {
+		  console.error('Ошибка при получении данных:', err);
+		  this.loadingLinks = false;
+		  return of([]);
+		})
+	  ).subscribe();
+	}
+
+	onFileSelected(event: Event) {
+	  const input = event.target as HTMLInputElement;
+	  if (input.files && input.files.length > 0) {
+		this.selectedFile = input.files[0];
+		console.log("Выбран файл:", this.selectedFile.name);
+	  }
+	}
+
+	addLink() {
+	  if (!this.selectedFile) {
+		console.error("Файл не выбран!");
+		return;
+	  }
+
+	  console.log("Отправка CSV файла:", this.selectedFile.name);
+
+	  const formData = new FormData();
+	  formData.append('file', this.selectedFile);
+
+	  this.http.post<any[]>(`${this.apiUrl}/shorturl`, formData).subscribe({
 		next: (response) => {
 		  console.log("Ответ от сервера:", response);
-		  this.newLink = { id: 0, url: '', shortenedUrl: 'null' };
+		  this.selectedFile = null;
+		  (document.getElementById('fileInput') as HTMLInputElement).value = ''; // сбрасываем input
 		  this.getLinks();
 		},
 		error: (error) => {
-		  console.error("Ошибка при отправке запроса:", error);
+		  console.error("Ошибка при загрузке CSV:", error);
 		}
 	  });
 	}
-	
+
 	deleteLink(id: number): void {
 	  if (!this.token) {
 		console.error('Токен отсутствует');
@@ -128,14 +219,15 @@ export class AppComponent implements OnInit {
 		'Authorization': `Bearer ${this.token}`
 	  });
 
-	  this.http.delete(`${this.apiUrl}/shorturl/${id}`, { headers: headers }).subscribe({
+	  this.http.delete(`${this.apiUrl}/shorturl/${id}`, { headers }).subscribe({
 		next: () => {
-		  console.log(`Ссылка с id ${id} удалена.`);
+		  console.log(`Запись с id ${id} удалена.`);
 		  this.getLinks();
 		},
 		error: (error) => {
-		  console.error(`Ошибка при удалении ссылки с id ${id}:`, error);
+		  console.error(`Ошибка при удалении записи с id ${id}:`, error);
 		}
 	  });
 	}
+
 }

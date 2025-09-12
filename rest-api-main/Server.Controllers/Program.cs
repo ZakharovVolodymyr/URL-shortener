@@ -45,11 +45,11 @@ app.UseHttpsRedirection();
 
 app.MapControllers();
 
-//using (var scope = app.Services.CreateScope())
-//{
-//    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-//    db.Database.EnsureDeleted();  // Удаляет БД, если существует
-//    db.Database.EnsureCreated();  // Создаёт БД по текущей модели
-//}
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.EnsureDeleted();  // Удаляет БД, если существует
+    db.Database.EnsureCreated();  // Создаёт БД по текущей модели
+}
 
 app.Run();

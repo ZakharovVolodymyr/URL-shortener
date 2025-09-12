@@ -14,15 +14,15 @@ public class RedirectController : ControllerBase
         _service = service;
     }
 
-    // GET /go/{shortened}
-    [HttpGet("{shortened}")]
-    public IActionResult RedirectToOriginal(string shortened)
-    {
-        var shortUrl = _service.GetByShortenedUrl(shortened);
+    //// GET /go/{shortened}
+    //[HttpGet("{shortened}")]
+    //public IActionResult RedirectToOriginal(string shortened)
+    //{
+    //    var shortUrl = _service.GetByShortenedUrl(shortened);
 
-        if (shortUrl == null)
-            return NotFound("Shortened URL not found.");
+    //    if (shortUrl == null)
+    //        return NotFound("Shortened URL not found.");
 
-        return Redirect(shortUrl.Url);
-    }
+    //    return Redirect(shortUrl.Url);
+    //}
 }

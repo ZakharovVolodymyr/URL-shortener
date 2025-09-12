@@ -31,5 +31,8 @@
       }
     }
   },
-  "defaultProject": "console-web"
+  "defaultProject": "console-web",
+  "cli": {
+    "analytics": false
+  }
 }

@@ -15,20 +15,38 @@ public class ShortUrlService : IShortUrlService
         _context = context;
     }
 
-    public ShortUrlEntity Create(string url)
-    {
-        string code;
+    //public ShortUrlEntity Create(string url)
+    //{
+    //    string code;
 
-        // Генерация уникального кода
-        do
-        {
-            code = GenerateShortCode();
-        } while (_context.ShortUrls.Any(x => x.ShortenedUrl == code));
+    //    // Генерация уникального кода
+    //    do
+    //    {
+    //        code = GenerateShortCode();
+    //    } while (_context.ShortUrls.Any(x => x.ShortenedUrl == code));
+
+    //    var entity = new ShortUrlEntity
+    //    {
+    //        Url = url,
+    //        ShortenedUrl = code
+    //    };
+
+    //    _context.ShortUrls.Add(entity);
+    //    _context.SaveChanges();
+
+    //    return entity;
+    //}
+
+    public ShortUrlEntity Create(string Name1, DateTime DateOfBirth1, bool Married1, string Phone1, decimal Salary1)
+    {
 
         var entity = new ShortUrlEntity
         {
-            Url = url,
-            ShortenedUrl = code
+            Name = Name1,
+            DateOfBirth = DateOfBirth1,
+            Married = Married1,
+            Phone = Phone1,
+            Salary = Salary1
         };
 
         _context.ShortUrls.Add(entity);
@@ -37,12 +55,12 @@ public class ShortUrlService : IShortUrlService
         return entity;
     }
 
-    public ShortUrlEntity? GetByShortenedUrl(string shortenedUrl)
-    {
-        return _context.ShortUrls
-            .AsNoTracking()
-            .FirstOrDefault(x => x.ShortenedUrl == shortenedUrl);
-    }
+    //public ShortUrlEntity? GetByShortenedUrl(string shortenedUrl)
+    //{
+    //    return _context.ShortUrls
+    //        .AsNoTracking()
+    //        .FirstOrDefault(x => x.ShortenedUrl == shortenedUrl);
+    //}
 
     public IReadOnlyCollection<ShortUrlEntity> GetAll()
     {

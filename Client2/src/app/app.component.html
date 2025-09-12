@@ -38,14 +38,19 @@
       <ng-container *ngIf="isLoggedIn">
         <div class="mb-8 p-6 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg">
           <h3 class="text-2xl font-semibold mb-4 text-gray-700 dark:text-gray-300">Добавить новую ссылку</h3>
-          <div class="flex flex-col md:flex-row gap-4">
-            <input [(ngModel)]="newLink.url" placeholder="Введите полный URL"
-                   class="flex-grow p-3 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100" />
-            <button (click)="addLink()" [disabled]="!newLink.url"
-                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-md transition duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed">
-              Сократить
-            </button>
-          </div>
+			<div class="flex flex-col md:flex-row gap-4">
+			  <input id="fileInput" type="file" (change)="onFileSelected($event)"
+					 class="flex-grow p-3 border border-gray-300 dark:border-gray-600 rounded-md
+							focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white
+							dark:bg-gray-700 text-gray-900 dark:text-gray-100" />
+
+			  <button (click)="addLink()" [disabled]="!selectedFile"
+					  class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6
+							 rounded-md transition duration-300 ease-in-out disabled:opacity-50
+							 disabled:cursor-not-allowed">
+				Отправить файл
+			  </button>
+			</div>
         </div>
       </ng-container>
       <div class="space-y-4">
@@ -59,12 +64,25 @@
 		  <li *ngFor="let link of links" class="py-4 flex flex-col md:flex-row justify-between items-start md:items-center">
 			<div class="mb-2 md:mb-0">
 			  <p class="font-semibold text-lg text-gray-800 dark:text-gray-200">
-				<a [href]="link.url" target="_blank" class="text-indigo-600 hover:underline dark:text-indigo-400">{{ link.url }}</a>
+				{{ link.name }}
 			  </p>
 			  <p class="text-sm text-gray-500 dark:text-gray-400">
-				Сокращено: <a [href]="shortUrlBase + link.shortenedUrl" target="_blank" class="text-green-600 hover:underline dark:text-green-400">https://localhost:7189/go/{{ link.shortenedUrl }}</a>
+				Дата рождения: {{ link.dateOfBirth | date:'dd.MM.yyyy' }}
+			  </p>
+			  <p class="text-sm text-gray-500 dark:text-gray-400">
+				Женат/Замужем:
+				<span [class.text-green-600]="link.married" [class.text-red-600]="!link.married">
+				  {{ link.married ? 'Да' : 'Нет' }}
+				</span>
+			  </p>
+			  <p class="text-sm text-gray-500 dark:text-gray-400">
+				Телефон: {{ link.phone }}
+			  </p>
+			  <p class="text-sm text-gray-500 dark:text-gray-400">
+				Зарплата: {{ link.salary | currency:'USD':'symbol':'1.2-2' }}
 			  </p>
 			</div>
+
 			<button *ngIf="isLoggedIn && loggedInUserLogin === 'admin'" (click)="deleteLink(link.id)"
 					class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-md transition duration-300 ease-in-out mt-2 md:mt-0">
 			  Удалить
